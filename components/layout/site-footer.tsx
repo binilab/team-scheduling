@@ -61,7 +61,7 @@ export function SiteFooter() {
           {/* 브랜드 */}
           <div className="space-y-5">
             <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/70 shadow-md">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary">
                 <Clock className="h-4 w-4 text-primary-foreground" />
               </div>
               <div>
@@ -80,7 +80,7 @@ export function SiteFooter() {
               {featureList.map((feature) => (
                 <span
                   key={feature}
-                  className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
+                  className="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
                 >
                   {feature}
                 </span>

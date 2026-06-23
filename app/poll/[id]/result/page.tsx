@@ -21,6 +21,7 @@ type PollData = {
   end_time: string
   duration: number
   slot_minutes?: number | null
+  participant_limit?: number | null
   deadline?: string | null
   timezone?: string | null
 }
@@ -140,6 +141,9 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
   const deadline = data.poll?.deadline ? new Date(data.poll.deadline) : null
   const timeZone = data.poll?.timezone ?? getTimeZoneForLanguage(language)
   const isClosed = deadline ? Date.now() > deadline.getTime() : false
+  const participantLimit = data.poll.participant_limit ?? data.participants.length
+  const responsePercent =
+    participantLimit > 0 ? Math.min(100, Math.round((data.participants.length / participantLimit) * 100)) : 0
 
   return (
     <div className="container max-w-5xl mx-auto py-10 px-4">
@@ -175,6 +179,26 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
         </div>
       </div>
 
+      {/* stats */}
+      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div className="surface-card p-4">
+          <p className="text-xs font-medium text-muted-foreground">{language === "en" ? "Participants" : "참여자"}</p>
+          <p className="mt-1 text-2xl font-bold text-foreground">{data.participants.length}{language === "en" ? "" : "명"}</p>
+        </div>
+        <div className="surface-card p-4">
+          <p className="text-xs font-medium text-muted-foreground">{language === "en" ? "Response rate" : "응답률"}</p>
+          <p className="mt-1 text-2xl font-bold text-foreground">{responsePercent}%</p>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${responsePercent}%` }} />
+          </div>
+        </div>
+        <div className="surface-card col-span-2 p-4 sm:col-span-1">
+          <p className="text-xs font-medium text-muted-foreground">{language === "en" ? "Date range" : "기간"}</p>
+          <p className="mt-1 text-sm font-semibold text-foreground">{data.poll.start_date} ~ {data.poll.end_date}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{data.poll.duration}{language === "en" ? " min meeting" : "분 회의"}</p>
+        </div>
+      </div>
+
       <div className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold">
@@ -182,7 +206,7 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
           </h2>
           <p className="text-sm text-muted-foreground">{t.subtitle}</p>
         </div>
-        <div className="bg-white/85 border border-white/70 rounded-2xl p-5 space-y-5 shadow-[0_20px_45px_rgba(15,23,42,0.1)] backdrop-blur dark:bg-slate-900/80 dark:border-slate-700/60">
+        <div className="surface-card p-5 space-y-5">
           <Heatmap 
             poll={data.poll} 
             participants={data.participants} 

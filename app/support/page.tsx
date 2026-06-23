@@ -137,10 +137,10 @@ export default function SupportPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+    <main className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-12 lg:py-16 max-w-4xl">
         <div className="space-y-3 mb-8 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+          <div className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-foreground">
             <MessageSquare className="h-4 w-4" />
             {t.badge}
           </div>
@@ -148,13 +148,13 @@ export default function SupportPage() {
           <p className="text-muted-foreground">{t.description}</p>
         </div>
 
-        <Card className="border-border/60 bg-card/90 shadow-sm">
+        <Card className="surface-card">
           <CardHeader>
             <CardTitle>{t.cardTitle}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {submitted && (
-              <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+              <div className="rounded-xl border border-border bg-accent px-4 py-3 text-sm font-medium text-accent-foreground">
                 {t.submitted}
               </div>
             )}

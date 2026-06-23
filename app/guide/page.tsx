@@ -141,11 +141,11 @@ export default function GuidePage() {
   const tipList = isEn ? tips.en : tips.ko
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+    <main className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-12 lg:py-16">
         {/* 헤더 */}
         <div className="text-center space-y-4 mb-12">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+          <div className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-foreground">
             <Zap className="h-4 w-4" />
             {isEn ? "Quick Start Guide" : "빠른 시작 가이드"}
           </div>
@@ -184,31 +184,31 @@ export default function GuidePage() {
             >
               {/* 연결선 */}
               {idx < stepList.length - 1 && (
-                <div className="absolute left-8 top-full h-6 lg:h-8 w-px bg-gradient-to-b from-primary/40 to-transparent hidden sm:block" />
+                <div className="absolute left-8 top-full h-6 lg:h-8 w-px bg-border hidden sm:block" />
               )}
-              
-              <div className="flex gap-4 sm:gap-6 p-5 sm:p-6 rounded-2xl bg-card border border-border/50 shadow-sm hover:shadow-md hover:border-primary/20 transition-all">
+
+              <div className="surface-card flex gap-4 sm:gap-6 p-5 sm:p-6 transition-shadow hover:shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_40px_-24px_rgba(16,24,40,0.24)]">
                 {/* 번호 뱃지 */}
                 <div className="flex-shrink-0">
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20">
-                    <step.icon className="h-6 w-6 sm:h-7 sm:w-7 text-white" />
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-accent flex items-center justify-center">
+                    <step.icon className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
                   </div>
                 </div>
 
                 {/* 내용 */}
                 <div className="flex-1 space-y-3">
                   <div>
-                    <span className="text-xs font-bold text-primary/60 tracking-wider">
+                    <span className="text-xs font-bold text-primary tracking-wider">
                       STEP {step.number}
                     </span>
                     <h2 className="text-lg sm:text-xl font-bold mt-1">{step.title}</h2>
                     <p className="text-muted-foreground text-sm mt-1">{step.description}</p>
                   </div>
-                  
+
                   <ul className="grid sm:grid-cols-2 gap-2">
                     {step.details.map((detail, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
-                        <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
+                        <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                         <span className="text-muted-foreground">{detail}</span>
                       </li>
                     ))}
@@ -228,10 +228,10 @@ export default function GuidePage() {
             {tipList.map((tip, idx) => (
               <div
                 key={idx}
-                className="flex items-center gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-800/30"
+                className="surface-flat flex items-center gap-3 p-4"
               >
-                <tip.icon className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-                <span className="text-sm text-amber-900 dark:text-amber-100">{tip.text}</span>
+                <tip.icon className="h-5 w-5 text-primary flex-shrink-0" />
+                <span className="text-sm text-foreground">{tip.text}</span>
               </div>
             ))}
           </div>

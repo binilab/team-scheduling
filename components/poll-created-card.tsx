@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Check, Copy, Hash, Link2, Loader2, QrCode } from "lucide-react"
+import { ArrowRight, Check, Copy, Link2, Loader2, QrCode } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -32,10 +32,10 @@ export function PollCreatedCard({
 
   const t = isEn
     ? {
-        title: "Poll created",
-        description: "Share this link or code with your team.",
+        title: "Your poll is ready",
+        description: "Share the link or 6-digit code with your team.",
         linkLabel: "Invite link",
-        codeLabel: "6-digit code",
+        codeLabel: "6-digit join code",
         copyLink: "Copy link",
         copyCode: "Copy code",
         copiedLink: "Invite link copied.",
@@ -47,7 +47,7 @@ export function PollCreatedCard({
         another: "Create another poll",
       }
     : {
-        title: "투표가 생성되었습니다",
+        title: "일정 투표가 만들어졌어요",
         description: "팀원에게 링크 또는 6자리 코드를 공유하세요.",
         linkLabel: "초대 링크",
         codeLabel: "6자리 참여 코드",
@@ -73,7 +73,7 @@ export function PollCreatedCard({
           width: 240,
           margin: 1,
           color: {
-            dark: "#111827",
+            dark: "#15181e",
             light: "#ffffff",
           },
         }),
@@ -111,74 +111,90 @@ export function PollCreatedCard({
   }
 
   return (
-    <div className="rounded-xl border bg-card p-5 shadow-sm">
-      <div className="mb-5 flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15">
-          <Check className="h-5 w-5 text-primary" />
+    <section className="mx-auto max-w-xl">
+      {/* success header */}
+      <div className="flex flex-col items-center text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent">
+          <Check className="h-7 w-7 text-primary" strokeWidth={2.5} />
         </div>
+        <h2 className="mt-4 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.title}</h2>
+        <p className="mt-2 text-muted-foreground">{t.description}</p>
+      </div>
+
+      <div className="surface-card mt-7 space-y-5 p-5 sm:p-6">
+        {/* code */}
+        <div className="rounded-xl bg-muted p-5 text-center">
+          <p className="text-xs font-semibold text-muted-foreground">{t.codeLabel}</p>
+          <p className="mt-2 font-mono text-4xl font-bold tracking-[0.2em] text-foreground sm:text-5xl">{inviteCode}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-4 h-11 w-full"
+            onClick={() => copyText(inviteCode, "code")}
+          >
+            {copiedCode ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {t.copyCode}
+          </Button>
+        </div>
+
+        {/* link */}
         <div>
-          <h2 className="text-xl font-semibold">{t.title}</h2>
-          <p className="text-sm text-muted-foreground">{t.description}</p>
+          <p className="mb-1.5 text-sm font-medium text-foreground">{t.linkLabel}</p>
+          <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 py-3">
+            <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 truncate font-mono text-sm text-foreground">{inviteLink}</span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-2 h-11 w-full"
+            onClick={() => copyText(inviteLink, "link")}
+          >
+            {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {t.copyLink}
+          </Button>
+        </div>
+
+        {/* QR */}
+        <div>
+          <Button type="button" variant="outline" className="h-11 w-full" onClick={() => setShowQr((value) => !value)}>
+            <QrCode className="h-4 w-4" />
+            {showQr ? t.hideQr : t.qr}
+          </Button>
+          {showQr && (
+            <div className="mt-3 flex items-center justify-center rounded-xl border border-border bg-muted p-5">
+              {qrLoading ? (
+                <div className="flex h-44 w-44 items-center justify-center text-muted-foreground">
+                  <Loader2 className="h-6 w-6 animate-spin" />
+                </div>
+              ) : qrError ? (
+                <div className="py-10 text-center text-sm text-destructive">{qrError}</div>
+              ) : (
+                qrDataUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- QR codes are runtime data URLs.
+                  <img src={qrDataUrl} alt="Invite QR code" className="h-44 w-44 rounded-lg border border-border bg-white" />
+                )
+              )}
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <div className="text-sm font-medium">{t.linkLabel}</div>
-          <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2">
-            <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1 truncate font-mono text-sm">{inviteLink}</span>
-            <Button type="button" size="sm" variant="outline" onClick={() => copyText(inviteLink, "link")}>
-              {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              <span className="ml-2 hidden sm:inline">{t.copyLink}</span>
-            </Button>
-          </div>
-        </div>
+      {/* primary CTA */}
+      <Button asChild size="lg" className="mt-5 h-12 w-full text-base">
+        <Link href={`/poll/${pollId}`}>
+          {t.enter}
+          <ArrowRight className="h-5 w-5" />
+        </Link>
+      </Button>
 
-        <div className="space-y-2">
-          <div className="text-sm font-medium">{t.codeLabel}</div>
-          <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2">
-            <Hash className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1 font-mono text-lg tracking-[0.25em]">{inviteCode}</span>
-            <Button type="button" size="sm" variant="outline" onClick={() => copyText(inviteCode, "code")}>
-              {copiedCode ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              <span className="ml-2 hidden sm:inline">{t.copyCode}</span>
-            </Button>
-          </div>
-        </div>
-
-        <Button type="button" variant="outline" className="w-full gap-2" onClick={() => setShowQr((value) => !value)}>
-          <QrCode className="h-4 w-4" />
-          {showQr ? t.hideQr : t.qr}
-        </Button>
-
-        {showQr && (
-          <div className="flex justify-center rounded-lg border bg-background p-4">
-            {qrLoading ? (
-              <div className="flex h-40 w-40 items-center justify-center text-muted-foreground">
-                <Loader2 className="h-6 w-6 animate-spin" />
-              </div>
-            ) : qrError ? (
-              <div className="py-8 text-sm text-destructive">{qrError}</div>
-            ) : (
-              qrDataUrl && (
-                // eslint-disable-next-line @next/next/no-img-element -- QR codes are runtime data URLs.
-                <img src={qrDataUrl} alt="Invite QR code" className="h-40 w-40 rounded-md border" />
-              )
-            )}
-          </div>
-        )}
-
-        <Button asChild className="w-full">
-          <Link href={`/poll/${pollId}`}>{t.enter}</Link>
-        </Button>
-
-        {onCreateAnother && (
-          <Button type="button" variant="ghost" className="w-full" onClick={onCreateAnother}>
+      {onCreateAnother && (
+        <div className="mt-2 text-center">
+          <Button type="button" variant="ghost" className="text-muted-foreground" onClick={onCreateAnother}>
             {t.another}
           </Button>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </section>
   )
 }

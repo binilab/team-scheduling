@@ -217,7 +217,7 @@ export default function FAQPage() {
   }, [categories, search])
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+    <main className="min-h-screen bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
@@ -225,7 +225,7 @@ export default function FAQPage() {
       <div className="container mx-auto px-4 py-12 lg:py-16">
         {/* 헤더 */}
         <div className="text-center space-y-4 mb-10">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+          <div className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-foreground">
             <HelpCircle className="h-4 w-4" />
             {isEn ? "Help Center" : "도움말 센터"}
           </div>

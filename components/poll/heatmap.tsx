@@ -226,7 +226,7 @@ export function Heatmap({ poll, availabilities }: HeatmapProps) {
       )}
 
       {/* 히트맵 그리드 */}
-      <div className="rounded-md border p-4 bg-white/50 overflow-x-auto dark:bg-slate-900/60 dark:border-slate-700/60">
+      <div className="surface-flat overflow-x-auto p-4">
         <h3 className="font-semibold mb-4">{t.overview}</h3>
         <div className="grid" style={{ gridTemplateColumns: `auto repeat(${days.length}, minmax(80px, 1fr))` }}>
            {/* 헤더 */}

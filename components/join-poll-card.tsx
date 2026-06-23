@@ -126,14 +126,14 @@ export function JoinPollCard({ compact = false, className }: JoinPollCardProps) 
   return (
     <div
       className={cn(
-        "bg-white/85 border border-white/70 rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.1)] backdrop-blur dark:bg-slate-900/80 dark:border-slate-700/60",
+        "surface-card",
         compact ? "p-3 space-y-3" : "p-5 space-y-4",
         className,
       )}
     >
       <div className={cn("space-y-1", compact && "space-y-0.5")}>
-        <h3 className={cn("font-semibold text-foreground flex items-center gap-2", compact ? "text-sm" : "")}> 
-          <Link2 className="w-4 h-4 text-amber-600" />
+        <h3 className={cn("font-semibold text-foreground flex items-center gap-2", compact ? "text-sm" : "")}>
+          <Link2 className="w-4 h-4 text-primary" />
           {t.title}
         </h3>
         <p className={cn("text-sm text-muted-foreground", compact && "text-xs")}>{t.desc}</p>
@@ -142,11 +142,11 @@ export function JoinPollCard({ compact = false, className }: JoinPollCardProps) 
       {showClipboardHint && (
         <button
           onClick={handlePasteFromClipboard}
-          className="w-full flex items-center gap-2 p-2.5 bg-[linear-gradient(120deg,rgba(251,191,36,0.18),rgba(249,115,22,0.15))] hover:bg-amber-100/70 border border-amber-200 rounded-xl transition-colors text-left dark:border-amber-300/40 dark:hover:bg-amber-500/20"
+          className="w-full flex items-center gap-2 p-2.5 bg-accent hover:bg-accent/70 border border-border rounded-xl transition-colors text-left"
         >
-          <Clipboard className="w-4 h-4 text-amber-700 shrink-0" />
+          <Clipboard className="w-4 h-4 text-primary shrink-0" />
           <span className="text-sm text-foreground">
-            {t.clipboard} <span className="text-amber-700 font-medium">{t.clipboardAction}</span>
+            {t.clipboard} <span className="text-primary font-semibold">{t.clipboardAction}</span>
           </span>
         </button>
       )}
@@ -164,7 +164,7 @@ export function JoinPollCard({ compact = false, className }: JoinPollCardProps) 
         <Button
           onClick={handleJoin}
           size="icon"
-          className={cn("shrink-0 bg-amber-500 text-white hover:bg-amber-600", compact && "h-9 w-9")}
+          className={cn("shrink-0", compact && "h-9 w-9")}
           disabled={!pollCode.trim()}
         >
           <ArrowRight className="w-4 h-4" />
