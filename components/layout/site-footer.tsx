@@ -44,8 +44,8 @@ const footerLinks = {
 }
 
 const features = {
-  ko: ["무료", "회원가입 불필요", "실시간", "모바일 최적화"],
-  en: ["Free", "No signup", "Real-time", "Mobile-friendly"],
+  ko: ["무료", "회원가입 불필요", "결과 확인", "모바일 지원"],
+  en: ["Free", "No signup", "Result view", "Mobile-friendly"],
 }
 
 export function SiteFooter() {

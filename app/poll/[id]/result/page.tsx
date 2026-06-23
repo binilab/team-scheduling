@@ -68,6 +68,7 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
           legend: "Availability count:",
           legendHelp: "Darker means more people are available.",
           people: "people",
+          pollMissing: "This poll does not exist.",
         }
       : {
           back: "뒤로가기",
@@ -79,10 +80,11 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
           copy: "초대 링크 복사",
           linkCopied: "초대 링크가 복사되었습니다!",
           copyIcon: "초대 링크 복사",
-          subtitle: "실시간 가능 시간 결과",
+          subtitle: "현재 저장된 가능 시간 결과",
           legend: "가능 인원 수:",
           legendHelp: "색이 진할수록 그 시간에 가능한 인원이 많아요",
           people: "명",
+          pollMissing: "존재하지 않는 방입니다.",
         }
   const safeBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -94,18 +96,31 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
 
   useEffect(() => {
     async function fetchData() {
-      // 1. 방 정보
-      const { data: poll } = await supabase.from('polls').select('*').eq('id', pollId).single()
-      // 2. 참여자 목록
-      const { data: participants } = await supabase.from('participants').select('*').eq('poll_id', pollId)
-      // 3. 가능 시간 데이터
-      const { data: availabilities } = await supabase.from('availabilities').select('*').eq('poll_id', pollId)
+      const [pollResult, participantsResult, availabilitiesResult] = await Promise.all([
+        supabase.from("polls").select("*").eq("id", pollId).single(),
+        supabase.from("participants").select("id,name,role").eq("poll_id", pollId),
+        supabase.from("availabilities").select("participant_id,date,slots").eq("poll_id", pollId),
+      ])
 
-      if (poll && participants && availabilities) {
+      if (pollResult.error) {
+        console.error("Error fetching poll:", pollResult.error)
+        setData(null)
+        setLoading(false)
+        return
+      }
+
+      if (participantsResult.error) {
+        console.error("Error fetching participants:", participantsResult.error)
+      }
+      if (availabilitiesResult.error) {
+        console.error("Error fetching availabilities:", availabilitiesResult.error)
+      }
+
+      if (pollResult.data) {
         setData({
-          poll: poll as PollData,
-          participants: participants as ParticipantData[],
-          availabilities: availabilities as AvailabilityData[],
+          poll: pollResult.data as PollData,
+          participants: (participantsResult.data ?? []) as ParticipantData[],
+          availabilities: (availabilitiesResult.data ?? []) as AvailabilityData[],
         })
       }
       setLoading(false)
@@ -120,7 +135,7 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
   }
 
   if (loading) return <div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin" /></div>
-  if (!data) return <div>{t.loadingFail}</div>
+  if (!data) return <div className="p-8 text-center">{t.pollMissing || t.loadingFail}</div>
 
   const deadline = data.poll?.deadline ? new Date(data.poll.deadline) : null
   const timeZone = data.poll?.timezone ?? getTimeZoneForLanguage(language)

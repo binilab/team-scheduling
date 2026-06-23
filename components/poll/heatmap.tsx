@@ -40,7 +40,36 @@ interface HeatmapProps {
   }[]
 }
 
-export function Heatmap({ poll, participants, availabilities }: HeatmapProps) {
+function normalizeDateKey(value: string) {
+  if (!value) return ""
+  return value.length >= 10 ? value.slice(0, 10) : value
+}
+
+function normalizeSlotTime(value: string) {
+  if (!value) return ""
+  const time = value.includes("T") ? value.split("T")[1] : value
+  return time.length >= 5 ? time.slice(0, 5) : time
+}
+
+function normalizeSlots(slots: unknown) {
+  if (Array.isArray(slots)) return slots.map((slot) => normalizeSlotTime(String(slot))).filter(Boolean)
+  if (typeof slots === "string") {
+    const trimmed = slots.trim()
+    if (!trimmed) return []
+    if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(trimmed)
+        return Array.isArray(parsed) ? parsed.map((slot) => normalizeSlotTime(String(slot))).filter(Boolean) : []
+      } catch {
+        return trimmed.split(",").map((slot) => normalizeSlotTime(slot.trim())).filter(Boolean)
+      }
+    }
+    return trimmed.split(",").map((slot) => normalizeSlotTime(slot.trim())).filter(Boolean)
+  }
+  return []
+}
+
+export function Heatmap({ poll, availabilities }: HeatmapProps) {
   const { language } = useAppSettings()
   const timeZone = poll.timezone ?? getTimeZoneForLanguage(language)
   const t =
@@ -51,6 +80,8 @@ export function Heatmap({ poll, participants, availabilities }: HeatmapProps) {
           minPeople: "min people available",
           overview: "Availability overview",
           score: "score",
+          emptyTitle: "No availability yet",
+          emptyDescription: "The heatmap will fill in after participants save their available times.",
         }
       : {
           rank: "순위 추천",
@@ -58,39 +89,12 @@ export function Heatmap({ poll, participants, availabilities }: HeatmapProps) {
           minPeople: "최소 참여 가능",
           overview: "전체 가능 시간 현황",
           score: "점",
+          emptyTitle: "아직 입력된 가능 시간이 없습니다",
+          emptyDescription: "참여자가 가능한 시간을 저장하면 히트맵이 채워집니다.",
         }
 
-  const normalizeDateKey = (value: string) => {
-    if (!value) return ""
-    return value.length >= 10 ? value.slice(0, 10) : value
-  }
-
-  const normalizeSlotTime = (value: string) => {
-    if (!value) return ""
-    const time = value.includes("T") ? value.split("T")[1] : value
-    return time.length >= 5 ? time.slice(0, 5) : time
-  }
-
-  const normalizeSlots = (slots: unknown) => {
-    if (Array.isArray(slots)) return slots.map((slot) => String(slot))
-    if (typeof slots === "string") {
-      const trimmed = slots.trim()
-      if (!trimmed) return []
-      if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
-        try {
-          const parsed = JSON.parse(trimmed)
-          return Array.isArray(parsed) ? parsed.map((slot) => String(slot)) : []
-        } catch {
-          return trimmed.split(",").map((slot) => slot.trim()).filter(Boolean)
-        }
-      }
-      return trimmed.split(",").map((slot) => slot.trim()).filter(Boolean)
-    }
-    return []
-  }
-  
   // 1. 데이터 가공 및 점수 계산 로직
-  const { timeSlots, days, scoreMap, maxScore, bestSlots } = useMemo(() => {
+  const { timeSlots, days, scoreMap, maxScore, bestSlots, totalSelectedSlots } = useMemo(() => {
     // 날짜/시간 축 생성
     const startDateKey = formatYearMonthDay(poll.start_date, language, timeZone)
     const endDateKey = formatYearMonthDay(poll.end_date, language, timeZone)
@@ -121,14 +125,12 @@ export function Heatmap({ poll, participants, availabilities }: HeatmapProps) {
     let maxScore = 0
 
     availabilities.forEach(av => {
-      const participantKnown = participants.some(p => p.id === av.participant_id)
-      if (!participantKnown) return
       const weight = 1
       const dateKey = normalizeDateKey(av.date)
       const slots = normalizeSlots(av.slots)
 
       slots.forEach((time: string) => {
-        const timeKey = normalizeSlotTime(String(time))
+        const timeKey = normalizeSlotTime(time)
         if (!dateKey || !timeKey) return
         const key = `${dateKey}_${timeKey}`
         scoreMap[key] = (scoreMap[key] || 0) + weight
@@ -173,21 +175,30 @@ export function Heatmap({ poll, participants, availabilities }: HeatmapProps) {
     // 점수 높은 순 정렬 후 상위 3개
     candidates.sort((a, b) => b.score - a.score)
     const bestSlots = candidates.slice(0, 3)
+    const totalSelectedSlots = Object.values(countMap).reduce((total, count) => total + count, 0)
 
-    return { timeSlots, days, scoreMap, maxScore, bestSlots }
-  }, [poll, participants, availabilities, language, timeZone])
+    return { timeSlots, days, scoreMap, maxScore, bestSlots, totalSelectedSlots }
+  }, [poll, availabilities, language, timeZone])
 
-  // 색상 농도 유틸
-  const getOpacity = (score: number) => {
-    if (!score) return 0.05 // 기본값
-    // maxScore가 0일 때 (아무 데이터 없을 때) division by zero 방지
-    if (maxScore === 0) return 0.05
-    return 0.2 + (0.8 * (score / maxScore)) // 최소 0.2 ~ 최대 1.0
+  const getHeatClass = (score: number) => {
+    if (!score || maxScore === 0) return "bg-muted/30"
+    const ratio = score / maxScore
+    if (ratio >= 0.8) return "bg-primary"
+    if (ratio >= 0.6) return "bg-primary/80"
+    if (ratio >= 0.4) return "bg-primary/60"
+    if (ratio >= 0.2) return "bg-primary/40"
+    return "bg-primary/25"
   }
 
   return (
     <div className="space-y-8">
-      
+      {totalSelectedSlots === 0 && (
+        <div className="rounded-md border border-dashed bg-muted/20 p-6 text-center">
+          <p className="font-medium">{t.emptyTitle}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t.emptyDescription}</p>
+        </div>
+      )}
+
       {/* 베스트 추천 섹션 */}
       {bestSlots.length > 0 && (
         <div className="grid gap-4 md:grid-cols-3">
@@ -236,10 +247,10 @@ export function Heatmap({ poll, participants, availabilities }: HeatmapProps) {
                   return (
                     <div
                       key={key}
-                      className="m-0.5 rounded-sm h-8 transition-all hover:ring-2 ring-primary/50 relative group"
-                      style={{
-                        backgroundColor: `color-mix(in oklch, var(--primary) ${Math.round(getOpacity(score) * 100)}%, transparent)`,
-                      }}
+                      className={cn(
+                        "m-0.5 rounded-sm h-8 transition-all hover:ring-2 ring-primary/50 relative group",
+                        getHeatClass(score),
+                      )}
                     >
                       {score > 0 && (
                          <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-[10px] px-2 py-1 rounded whitespace-nowrap z-10 pointer-events-none">

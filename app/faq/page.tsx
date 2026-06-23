@@ -28,11 +28,11 @@ const faqCategories = {
         },
         {
           q: "투표는 어떻게 만드나요?",
-          a: "홈 화면에서 날짜와 시간 범위를 선택하고 '링크 생성' 버튼을 누르면 끝! 제목은 입력하지 않아도 자동으로 생성됩니다.",
+          a: "투표 만들기 화면에서 제목, 날짜 범위, 회의 시간대, 회의 길이, 참여 인원, 마감 시간을 설정하고 '초대 링크 만들기'를 누르면 됩니다. 제목은 비워두면 자동으로 생성됩니다.",
         },
         {
           q: "6자리 코드는 뭔가요?",
-          a: "링크 대신 사용할 수 있는 간단한 숫자 코드예요. 전화 통화 중이거나 구두로 전달할 때 유용합니다. 홈 화면에서 코드를 입력하면 바로 참여할 수 있어요.",
+          a: "링크 대신 사용할 수 있는 간단한 숫자 코드예요. 전화 통화 중이거나 구두로 전달할 때 유용합니다. 투표 참여 화면에서 코드를 입력하면 바로 참여할 수 있어요.",
         },
       ],
     },
@@ -69,8 +69,8 @@ const faqCategories = {
           a: "참여자들이 선택한 시간을 모두 취합해 겹치는 시간을 찾습니다. 모든 참여자는 동일하게 반영돼요.",
         },
         {
-          q: "실시간으로 업데이트되나요?",
-          a: "네! 새로운 참여자가 시간을 선택할 때마다 결과가 실시간으로 반영됩니다.",
+          q: "결과는 언제 반영되나요?",
+          a: "결과 페이지를 열면 현재까지 저장된 응답을 기준으로 히트맵과 추천 시간이 계산됩니다.",
         },
       ],
     },
@@ -79,7 +79,7 @@ const faqCategories = {
       items: [
         {
           q: "카카오톡으로 공유할 수 있나요?",
-          a: "네! 투표 생성 후 카카오톡 공유 버튼을 누르면 미리보기 카드와 함께 공유됩니다.",
+          a: "네. 투표 생성 후 링크 복사 버튼을 눌러 카카오톡 등 메신저에 붙여넣어 공유할 수 있습니다.",
         },
         {
           q: "QR코드는 어떻게 사용하나요?",
@@ -91,7 +91,7 @@ const faqCategories = {
         },
         {
           q: "모바일에서도 잘 작동하나요?",
-          a: "네, 모바일에 최적화되어 있어요. 터치로 시간대를 드래그하여 편리하게 선택할 수 있습니다.",
+          a: "모바일에서도 사용할 수 있으며, 시간표는 가로 스크롤로 날짜와 시간대를 확인할 수 있습니다.",
         },
       ],
     },
@@ -110,11 +110,11 @@ const faqCategories = {
         },
         {
           q: "How do I create a poll?",
-          a: "Select date and time range on the home screen and click 'Create link'. Title is auto-generated if left empty.",
+          a: "Go to Create Poll, set the title, date range, meeting time range, meeting length, participant count, and deadline, then click 'Create invite link'. Title is auto-generated if left empty.",
         },
         {
           q: "What is the 6-digit code?",
-          a: "A simple number code that can be used instead of a link. Useful for phone calls or verbal sharing. Enter the code on the home screen to join.",
+          a: "A simple number code that can be used instead of a link. Useful for phone calls or verbal sharing. Enter the code on the Join page to open the poll.",
         },
       ],
     },
@@ -151,8 +151,8 @@ const faqCategories = {
           a: "We aggregate all selected times and find the best overlapping slots. Everyone counts the same.",
         },
         {
-          q: "Are results updated in real-time?",
-          a: "Yes! Results update instantly as new participants select their times.",
+          q: "How are result updates reflected?",
+          a: "The results page calculates the heatmap and recommendations from the submissions saved so far.",
         },
       ],
     },
@@ -161,7 +161,7 @@ const faqCategories = {
       items: [
         {
           q: "Can I share via KakaoTalk?",
-          a: "Yes! Click the KakaoTalk button after creating a poll to share with a preview card.",
+          a: "Yes. Copy the invite link after creating a poll and paste it into KakaoTalk or another messenger.",
         },
         {
           q: "How do I use QR codes?",

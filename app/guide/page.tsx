@@ -27,7 +27,7 @@ const steps = {
         "투표 제목 입력 (선택사항 - 비워두면 자동 생성)",
         "날짜 범위 선택 (달력에서 시작일~종료일)",
         "시간대 설정 (예: 오전 10시 ~ 오후 10시)",
-        "회의 시간 단위 선택 (30분/1시간 등)",
+        "회의 길이와 예상 참여 인원 설정",
       ],
     },
     {
@@ -37,7 +37,7 @@ const steps = {
       description: "생성된 링크나 6자리 코드를 팀원들에게 공유하세요.",
       details: [
         "링크 복사 버튼으로 간편하게 복사",
-        "카카오톡으로 바로 공유 가능",
+        "복사한 링크를 카카오톡 등 메신저로 공유",
         "QR코드로 오프라인에서도 공유",
         "6자리 숫자 코드로 구두 전달",
       ],
@@ -63,7 +63,7 @@ const steps = {
         "히트맵으로 겹치는 시간 시각화",
         "베스트 3 시간대 자동 추천",
         "모든 참여자는 동일하게 집계",
-        "실시간으로 결과 업데이트",
+        "결과 페이지에서 최신 입력 기준으로 확인",
       ],
     },
   ],
@@ -77,7 +77,7 @@ const steps = {
         "Enter poll title (optional - auto-generated if empty)",
         "Select date range (start to end date on calendar)",
         "Set time range (e.g., 10 AM ~ 10 PM)",
-        "Choose time slot unit (30min/1hr etc.)",
+        "Choose meeting length and expected participants",
       ],
     },
     {
@@ -87,7 +87,7 @@ const steps = {
       description: "Share the generated link or 6-digit code with your team.",
       details: [
         "Copy link with one click",
-        "Share directly via KakaoTalk",
+        "Share the copied link through messengers",
         "QR code for offline sharing",
         "6-digit code for verbal sharing",
       ],
@@ -113,7 +113,7 @@ const steps = {
         "Heatmap visualization of overlaps",
         "Auto-recommended top 3 time slots",
         "Everyone is counted equally",
-        "Real-time result updates",
+        "Open the results page to view the latest submissions",
       ],
     },
   ],
@@ -123,13 +123,13 @@ const tips = {
   ko: [
     { icon: Clock, text: "마감 시간을 설정하면 그 이후에는 수정이 불가능해요" },
     { icon: Users, text: "역할은 표기용이며 결과 계산은 모두 동일하게 반영돼요" },
-    { icon: Copy, text: "6자리 코드는 홈 화면에서 바로 입력할 수 있어요" },
+    { icon: Copy, text: "6자리 코드는 투표 참여 화면에서 바로 입력할 수 있어요" },
     { icon: QrCode, text: "QR코드는 대면 모임에서 빠르게 공유할 때 유용해요" },
   ],
   en: [
     { icon: Clock, text: "After the deadline, modifications are locked" },
     { icon: Users, text: "Roles are just labels — everyone counts the same" },
-    { icon: Copy, text: "6-digit code can be entered on the home screen" },
+    { icon: Copy, text: "6-digit code can be entered on the Join page" },
     { icon: QrCode, text: "QR code is useful for quick sharing in person" },
   ],
 }

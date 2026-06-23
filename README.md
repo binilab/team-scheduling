@@ -10,7 +10,9 @@ OurTime은 팀플, 동아리, 스터디, 소규모 팀을 위한 일정 조율 �
 ## Core Features
 
 - 회원가입 없이 일정 투표 생성
+- 날짜 범위, 회의 시간대, 회의 길이, 참여 인원, 마감 시간 설정
 - 초대 링크 또는 6자리 코드로 참여
+- 생성 완료 화면에서 링크 복사, 코드 복사, QR 확인
 - 참여자 이름과 역할 입력
 - 드래그 기반 가능 시간 선택
 - 마감 시간 이후 수정 제한
@@ -72,7 +74,7 @@ Do not commit real Supabase keys or admin tokens.
 
 The current app expects these tables. Detailed RLS policies and migration files are planned for a later pass.
 
-- `polls`: poll metadata such as title, date range, time range, duration, deadline, timezone, and optional invite code
+- `polls`: poll metadata such as title, invite code, date range, time range, duration, slot size, participant limit, deadline, and timezone
 - `participants`: participant name, role, and poll relationship
 - `availabilities`: selected time slots grouped by poll, participant, and date
 - `support_tickets`: support form submissions and handling status
@@ -82,7 +84,7 @@ The current app expects these tables. Detailed RLS policies and migration files 
 This repository is in a portfolio hardening phase. The basic product flow is implemented:
 
 1. Create a poll.
-2. Share a link or code.
+2. Share the generated invite link, 6-digit code, or QR code.
 3. Enter participant availability.
 4. View result heatmap and recommended overlapping slots.
 

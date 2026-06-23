@@ -196,9 +196,9 @@ export default function RootLayout({
                 featureList: [
                   "무료 사용 (Free to use)",
                   "회원가입 불필요 (No signup required)",
-                  "실시간 결과 확인 (Real-time results)",
+                  "결과 히트맵 확인 (Result heatmap)",
                   "모바일 최적화 (Mobile optimized)",
-                  "카카오톡 공유 (KakaoTalk sharing)",
+                  "링크/QR 공유 (Link and QR sharing)",
                   "QR코드 지원 (QR code support)",
                   "팀 시간표 자동 생성 (Auto schedule generation)",
                   "회의 시간 투표 (Meeting time voting)",

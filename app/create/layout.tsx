@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 export const metadata: Metadata = {
   title: "투표 만들기 | 우리시간",
   description:
-    "팀플·동아리·스터디 일정 조율을 위한 투표를 만들어보세요. Create a meeting time poll and share the link in minutes.",
+    "날짜 범위, 회의 시간대, 참여 인원, 마감 시간을 설정하고 초대 링크와 6자리 코드를 생성하세요.",
 }
 
 export default function CreateLayout({ children }: { children: React.ReactNode }) {

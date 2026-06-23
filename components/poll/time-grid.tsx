@@ -31,6 +31,15 @@ interface TimeGridProps {
   isClosed?: boolean
 }
 
+function normalizeDateKey(value: string) {
+  return value.length >= 10 ? value.slice(0, 10) : value
+}
+
+function normalizeSlotTime(value: string) {
+  const time = value.includes("T") ? value.split("T")[1] : value
+  return time.length >= 5 ? time.slice(0, 5) : time
+}
+
 export function TimeGrid({ poll, participantId, isClosed = false }: TimeGridProps) {
   const { language } = useAppSettings()
   const timeZone = poll.timezone ?? getTimeZoneForLanguage(language)
@@ -107,7 +116,7 @@ export function TimeGrid({ poll, participantId, isClosed = false }: TimeGridProp
         const newSet = new Set<string>()
         data.forEach((row) => {
           row.slots.forEach((time: string) => {
-            newSet.add(`${row.date}_${time}`)
+            newSet.add(`${normalizeDateKey(row.date)}_${normalizeSlotTime(time)}`)
           })
         })
         setSelectedSlots(newSet)
@@ -168,7 +177,7 @@ export function TimeGrid({ poll, participantId, isClosed = false }: TimeGridProp
         if (!dataToSave[dateStr]) {
           dataToSave[dateStr] = []
         }
-        dataToSave[dateStr].push(timeStr)
+        dataToSave[dateStr].push(normalizeSlotTime(timeStr))
       })
 
       // 1. 기존 데이터 삭제
@@ -182,8 +191,8 @@ export function TimeGrid({ poll, participantId, isClosed = false }: TimeGridProp
       const insertPayload = Object.entries(dataToSave).map(([date, slots]) => ({
         poll_id: poll.id,
         participant_id: participantId,
-        date: date,
-        slots: slots
+        date: normalizeDateKey(date),
+        slots: Array.from(new Set(slots)).sort()
       }))
 
       if (insertPayload.length > 0) {
