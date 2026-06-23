@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -16,7 +15,7 @@ function extractPollTarget(input: string) {
   if (!trimmed) return { pollId: null, pollCode: null }
 
   const pollUrlPatterns = [
-    /timepoll\.kr\/poll\/([a-zA-Z0-9-]+)/,
+    /ourstime\.com\/poll\/([a-zA-Z0-9-]+)/,
     /\/poll\/([a-zA-Z0-9-]+)/,
     /^https?:\/\/.*\/poll\/([a-zA-Z0-9-]+)/,
   ]
@@ -27,7 +26,7 @@ function extractPollTarget(input: string) {
   }
 
   const codeUrlPatterns = [
-    /timepoll\.kr\/p\/([0-9]{6})/,
+    /ourstime\.com\/p\/([0-9]{6})/,
     /\/p\/([0-9]{6})/,
     /^https?:\/\/.*\/p\/([0-9]{6})/,
   ]
@@ -48,8 +47,11 @@ function extractPollTarget(input: string) {
   return { pollId: null, pollCode: null }
 }
 
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback
+}
+
 export default function SupportPage() {
-  const router = useRouter()
   const { language } = useAppSettings()
   const isEn = language === "en"
   const [name, setName] = useState("")
@@ -70,7 +72,7 @@ export default function SupportPage() {
         name: "Name",
         email: "Email",
         pollLabel: "Related poll link or code (optional)",
-        pollPlaceholder: "e.g. https://timepoll.kr/poll/1234 or 6-digit code",
+        pollPlaceholder: "e.g. https://ourstime.com/poll/1234 or 6-digit code",
         pollHint: "If provided, we can check the poll with your request.",
         message: "Message",
         messagePlaceholder: "Tell us what happened or what feature you need.",
@@ -90,7 +92,7 @@ export default function SupportPage() {
         name: "이름",
         email: "이메일",
         pollLabel: "관련 방 링크 또는 코드 (선택)",
-        pollPlaceholder: "예: https://timepoll.kr/poll/1234 혹은 6자리 코드",
+        pollPlaceholder: "예: https://ourstime.com/poll/1234 혹은 6자리 코드",
         pollHint: "입력하면 문의를 해당 방과 함께 확인할 수 있어요.",
         message: "문의 내용",
         messagePlaceholder: "어떤 점이 불편했는지, 어떤 기능이 필요하신지 자세히 적어주세요.",
@@ -127,8 +129,8 @@ export default function SupportPage() {
       setSubmitted(true)
       setMessage("")
       setPollInput("")
-    } catch (error: any) {
-      toast.error(error?.message || t.submitError)
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, t.submitError))
     } finally {
       setLoading(false)
     }

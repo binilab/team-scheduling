@@ -12,15 +12,43 @@ import { useRouter } from "next/navigation"
 import { useAppSettings } from "@/components/app-providers"
 import { formatDateTime, getTimeZoneForLanguage } from "@/lib/date-format"
 
+type PollData = {
+  id: string
+  title: string
+  start_date: string
+  end_date: string
+  start_time: string
+  end_time: string
+  duration: number
+  slot_minutes?: number | null
+  deadline?: string | null
+  timezone?: string | null
+}
+
+type ParticipantData = {
+  id: string
+  name: string
+  role: string
+  weight?: number | null
+}
+
+type AvailabilityData = {
+  participant_id: string
+  date: string
+  slots: string[]
+}
+
+type ResultData = {
+  poll: PollData
+  participants: ParticipantData[]
+  availabilities: AvailabilityData[]
+}
+
 export default function ResultPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: pollId } = use(params)
   
   const [loading, setLoading] = useState(true)
-  const [data, setData] = useState<{
-    poll: any, 
-    participants: any[], 
-    availabilities: any[]
-  } | null>(null)
+  const [data, setData] = useState<ResultData | null>(null)
   
   const router = useRouter()
   const { language } = useAppSettings()
@@ -74,7 +102,11 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
       const { data: availabilities } = await supabase.from('availabilities').select('*').eq('poll_id', pollId)
 
       if (poll && participants && availabilities) {
-        setData({ poll, participants, availabilities })
+        setData({
+          poll: poll as PollData,
+          participants: participants as ParticipantData[],
+          availabilities: availabilities as AvailabilityData[],
+        })
       }
       setLoading(false)
     }

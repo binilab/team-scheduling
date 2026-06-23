@@ -4,7 +4,6 @@ import { useMemo, Fragment } from "react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Star, Users } from "lucide-react"
 import { useAppSettings } from "@/components/app-providers"
 import {

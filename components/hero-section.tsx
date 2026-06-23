@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   Calendar,
-  Clock,
   Link2,
   Copy,
   Check,
@@ -37,6 +36,14 @@ import {
 
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"]
 const MONTHS = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]
+
+type KakaoSdk = {
+  isInitialized: () => boolean
+  init: (key: string) => void
+  Share: {
+    sendDefault: (options: Record<string, unknown>) => void
+  }
+}
 
 function generatePollCode() {
   return Math.floor(100000 + Math.random() * 900000).toString()
@@ -88,7 +95,6 @@ export function HeroSection() {
   const [qrError, setQrError] = useState<string | null>(null)
   const startHour = "09"
   const endHour = "22"
-  const slotMinutes = "30"
   const [meetingMinutes, setMeetingMinutes] = useState("60")
   const [participantLimit, setParticipantLimit] = useState("4")
   const [deadlineLocal, setDeadlineLocal] = useState("")
@@ -403,7 +409,7 @@ export function HeroSection() {
       return
     }
 
-    const Kakao = (window as typeof window & { Kakao?: any }).Kakao
+    const Kakao = (window as typeof window & { Kakao?: KakaoSdk }).Kakao
     if (!Kakao) {
       toast.error(t.kakaoError)
       window.open(shareFallback, "_blank")
@@ -500,7 +506,7 @@ export function HeroSection() {
     return () => {
       active = false
     }
-  }, [showQR, pollLink])
+  }, [showQR, pollLink, t.qrError])
 
   const getAutoTitle = () => {
     if (startDate) {
@@ -834,6 +840,7 @@ export function HeroSection() {
                   <div className="text-xs text-destructive">{qrError}</div>
                 ) : (
                   qrDataUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element -- QR codes are runtime data URLs.
                     <img
                       src={qrDataUrl}
                       alt="QR code"

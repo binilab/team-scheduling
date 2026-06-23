@@ -98,7 +98,7 @@ export function AuthDialog({ isOpen, onSuccess }: AuthDialogProps) {
       }
 
       // 참가자 등록
-      let { data, error } = await supabase
+      const { data, error } = await supabase
         .from("participants")
         .insert([
           {

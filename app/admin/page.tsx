@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
@@ -36,6 +36,10 @@ const STATUS_LABEL: Record<string, string> = {
   resolved: "해결됨",
 }
 
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback
+}
+
 export default function AdminPage() {
   const [token, setToken] = useState("")
   const [authed, setAuthed] = useState(false)
@@ -52,14 +56,7 @@ export default function AdminPage() {
     }
   }, [])
 
-  useEffect(() => {
-    if (authed) {
-      refreshAll()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authed])
-
-  const refreshAll = async () => {
+  const refreshAll = useCallback(async () => {
     if (!token) return
     setLoading(true)
     try {
@@ -84,12 +81,18 @@ export default function AdminPage() {
       const pollsData = await pollsRes.json()
       setTickets(ticketsData.data || [])
       setPolls(pollsData.data || [])
-    } catch (error: any) {
-      toast.error(error?.message || "조회 중 오류가 발생했습니다.")
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "조회 중 오류가 발생했습니다."))
     } finally {
       setLoading(false)
     }
-  }
+  }, [token])
+
+  useEffect(() => {
+    if (authed) {
+      refreshAll()
+    }
+  }, [authed, refreshAll])
 
   const handleAuth = () => {
     if (!token.trim()) {
@@ -102,7 +105,7 @@ export default function AdminPage() {
     toast.success("관리자 모드가 활성화되었습니다.")
   }
 
-  const updateStatus = async (id: string, status: string) => {
+  const updateStatus = useCallback(async (id: string, status: string) => {
     try {
       const res = await fetch("/api/admin/support", {
         method: "PATCH",
@@ -115,10 +118,10 @@ export default function AdminPage() {
       if (!res.ok) throw new Error("상태 변경 실패")
       setTickets((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)))
       toast.success("상태가 업데이트되었습니다.")
-    } catch (error: any) {
-      toast.error(error?.message || "업데이트 실패")
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "업데이트 실패"))
     }
-  }
+  }, [token])
 
   const TicketTable = useMemo(() => {
     if (!tickets.length) return <p className="text-sm text-muted-foreground">접수된 문의가 없습니다.</p>
@@ -179,7 +182,7 @@ export default function AdminPage() {
         </Table>
       </div>
     )
-  }, [tickets])
+  }, [tickets, updateStatus])
 
   const PollTable = useMemo(() => {
     if (!polls.length) return <p className="text-sm text-muted-foreground">방 데이터가 없습니다.</p>

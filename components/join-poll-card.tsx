@@ -17,7 +17,7 @@ function extractPollTarget(input: string): PollTarget | null {
 
   // Check if it's a full URL
   const pollUrlPatterns = [
-    /timepoll\.kr\/poll\/([a-zA-Z0-9-]+)/,
+    /ourstime\.com\/poll\/([a-zA-Z0-9-]+)/,
     /\/poll\/([a-zA-Z0-9-]+)/,
     /^https?:\/\/.*\/poll\/([a-zA-Z0-9-]+)/,
   ]
@@ -28,7 +28,7 @@ function extractPollTarget(input: string): PollTarget | null {
   }
 
   const codeUrlPatterns = [
-    /timepoll\.kr\/p\/([0-9]{6})/,
+    /ourstime\.com\/p\/([0-9]{6})/,
     /\/p\/([0-9]{6})/,
     /^https?:\/\/.*\/p\/([0-9]{6})/,
   ]
@@ -85,7 +85,7 @@ export function JoinPollCard({ compact = false, className }: JoinPollCardProps) 
     try {
       const text = await navigator.clipboard.readText()
       const target = extractPollTarget(text)
-      if (target?.value && target.value !== pollCode && /timepoll|\/poll\/|\/p\//.test(text)) {
+      if (target?.value && target.value !== pollCode && /ourstime|\/poll\/|\/p\//.test(text)) {
         setClipboardContent(text)
         setShowClipboardHint(true)
       }

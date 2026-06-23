@@ -68,3 +68,14 @@ supabase/.temp/
 .idea/
 
 # 12
+
+cat >> .gitignore <<'EOF'
+
+# Local AI assistant / agent files
+.codex/
+.claude/
+.cursor/
+CLAUDE.md
+AGENTS.md
+.github/copilot-instructions.md
+EOF
